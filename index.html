@@ -3,235 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cosmos Terminal | Interstellar interface</title>
-    
+    <title>Solar System Terminal Pro</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <style>
-        :root {
-            --neon-cyan: #00f3ff;
-            --glass: rgba(0, 20, 40, 0.7);
-        }
-
-        body, html { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: 'Segoe UI', Roboto, sans-serif; color: white; }
-
-        /* HUD Interface */
-        #ui-layer {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            display: flex; flex-direction: column; justify-content: space-between;
-            padding: 30px; box-sizing: border-box;
-            border: 1px solid rgba(0, 243, 255, 0.1);
-            z-index: 10;
-        }
-
-        /* Glassmorphism Card */
-        .glass-card {
-            background: var(--glass);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(0, 243, 255, 0.3);
-            border-radius: 2px; /* Футуристичний гострий стиль */
-            padding: 20px;
-            pointer-events: all;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 243, 255, 0.1);
-            transition: all 0.5s ease;
-            opacity: 0; transform: translateX(-50px);
-        }
-
-        .glass-card.active { opacity: 1; transform: translateX(0); }
-
-        .header { border-left: 4px solid var(--neon-cyan); padding-left: 15px; }
-        h1 { margin: 0; font-size: 2rem; letter-spacing: 5px; text-transform: uppercase; color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+        :root { --neon: #00f3ff; --bg: rgba(0, 10, 20, 0.85); }
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', monospace; color: #fff; }
         
-        /* Кнопки вибору планет */
-        .planet-nav {
-            display: flex; gap: 10px; pointer-events: all; margin-top: 20px;
+        /* Футуристичний інтерфейс */
+        #terminal-ui {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; padding: 25px; box-sizing: border-box;
+            display: flex; flex-direction: column; justify-content: space-between;
         }
-        .nav-btn {
-            background: rgba(0, 243, 255, 0.1); border: 1px solid var(--neon-cyan);
-            color: var(--neon-cyan); padding: 8px 15px; cursor: pointer;
-            text-transform: uppercase; font-size: 10px; letter-spacing: 2px;
+        .glass { 
+            background: var(--bg); backdrop-filter: blur(10px); 
+            border: 1px solid rgba(0, 243, 255, 0.3); padding: 20px; 
+            pointer-events: all; opacity: 0; transform: translateY(20px);
         }
-        .nav-btn:hover { background: var(--neon-cyan); color: #000; }
-
-        /* Wow-фішка: Гравітаційний сканер */
-        #weight-scanner {
-            position: absolute; right: 30px; top: 30px; width: 200px;
+        .active { opacity: 1; transform: translateY(0); transition: 0.6s ease-out; }
+        
+        .nav-panel { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: all; }
+        .nav-btn { 
+            background: none; border: 1px solid var(--neon); color: var(--neon);
+            padding: 5px 12px; cursor: pointer; font-size: 11px; text-transform: uppercase;
         }
-
-        #glitch-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 243, 255, 0.05);
-            pointer-events: none; z-index: 100; opacity: 0;
-        }
+        .nav-btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 15px var(--neon); }
+        
+        #planet-info h1 { color: var(--neon); margin: 0; letter-spacing: 4px; }
+        .stats { margin-top: 15px; font-size: 13px; border-top: 1px solid #333; padding-top: 10px; }
     </style>
 </head>
 <body>
 
-<div id="glitch-overlay"></div>
-
-<div id="ui-layer">
-    <div class="header-section">
-        <div class="header">
-            <div style="font-size: 10px; color: var(--neon-cyan);">TERMINAL v4.0 // SYSTEM_READY</div>
-            <h1>Solar Explorer</h1>
-        </div>
-        <div class="planet-nav" id="nav">
-            </div>
+<div id="terminal-ui">
+    <div>
+        <div style="color: var(--neon); font-size: 10px; margin-bottom: 5px;">> SYSTEM_INITIALIZED // DEEP_SPACE_SCAN</div>
+        <div class="nav-panel" id="planet-nav"></div>
     </div>
 
-    <div class="glass-card" id="info-card">
-        <h2 id="p-title">VENUS</h2>
-        <p id="p-desc">Опис планети завантажується...</p>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-top: 15px;">
-            <div style="border: 1px solid #333; padding: 5px;">TEMP: <span id="p-temp">--</span></div>
-            <div style="border: 1px solid #333; padding: 5px;">GRAVITY: <span id="p-grav">--</span></div>
+    <div id="planet-info" class="glass">
+        <h1 id="title">SELECT_PLANET</h1>
+        <p id="desc">Очікування вводу даних...</p>
+        <div class="stats">
+            <div>ТЕМПЕРАТУРА: <span id="temp">--</span></div>
+            <div>ГРАВІТАЦІЯ: <span id="grav">--</span></div>
+            <div style="margin-top:10px; color: var(--neon)">ВАША ВАГА ТУТ: <span id="your-weight">0</span> кг</div>
         </div>
-    </div>
-
-    <div class="glass-card" id="weight-scanner">
-        <div style="font-size: 10px; margin-bottom: 5px;">WEIGHT CONVERTER (kg)</div>
-        <input type="number" id="user-weight" value="70" style="width: 100%; background: none; border: 1px solid var(--neon-cyan); color: white; padding: 5px;">
-        <div style="margin-top: 10px; color: var(--neon-cyan); font-weight: bold;">YOU WEIGH: <span id="target-weight">70</span> kg</div>
     </div>
 </div>
 
 <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-        }
-    }
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
 
 <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // --- Дані планет ---
-    const planetsData = {
-        "MERCURY": { dist: 15, size: 0.8, color: 0xA5A5A5, info: "Найближча до Сонця.", temp: "430°C", grav: 3.7 },
-        "VENUS": { dist: 25, size: 1.8, color: 0xE3BB76, info: "Пекельна атмосфера з сірчаної кислоти.", temp: "460°C", grav: 8.87 },
-        "EARTH": { dist: 35, size: 2, color: 0x2233FF, info: "Наш дім. Єдина відома планета з життям.", temp: "15°C", grav: 9.81 },
-        "MARS": { dist: 45, size: 1.2, color: 0xFF4500, info: "Червона планета, де ми шукаємо воду.", temp: "-63°C", grav: 3.71 }
+    const planets = {
+        "MERCURY": { dist: 20, size: 0.8, color: 0x8c8c8c, grav: 3.7, temp: "167°C", info: "Найменша планета, найближча до Сонця." },
+        "VENUS": { dist: 35, size: 1.8, color: 0xe3bb76, grav: 8.8, temp: "464°C", info: "Найгарячіша планета через парниковий ефект." },
+        "EARTH": { dist: 55, size: 2, color: 0x2233ff, grav: 9.8, temp: "15°C", info: "Наш рідний дім. 70% поверхні - вода." },
+        "MARS": { dist: 75, size: 1.2, color: 0xff4500, grav: 3.7, temp: "-65°C", info: "Відома як Червона планета. Має гору Олімп." },
+        "JUPITER": { dist: 110, size: 4.5, color: 0xd39c7e, grav: 24.7, temp: "-110°C", info: "Найбільший газовий гігант. Має Велику червону пляму." },
+        "SATURN": { dist: 155, size: 3.8, color: 0xead6b8, grav: 10.4, temp: "-140°C", info: "Знаменита своєю гігантською системою кілець.", rings: true },
+        "URANUS": { dist: 195, size: 2.5, color: 0xb2ffff, grav: 8.6, temp: "-195°C", info: "Крижаний гігант, що обертається 'на боці'." },
+        "NEPTUNE": { dist: 230, size: 2.4, color: 0x3f54ba, grav: 11.1, temp: "-201°C", info: "Найвіддаленіша планета з найсильнішими вітрами." }
     };
 
-    // --- Сцена ---
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
     document.body.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    // --- Освітлення ---
-    const sunLight = new THREE.PointLight(0xffffff, 3, 300);
-    scene.add(sunLight);
-    scene.add(new THREE.AmbientLight(0x404040, 0.5));
-
-    // --- Сонце ---
-    const sunGeom = new THREE.SphereGeometry(6, 32, 32);
-    const sunMat = new THREE.MeshBasicMaterial({ color: 0xffdd00 });
-    const sun = new THREE.Mesh(sunGeom, sunMat);
+    // Сонце та світло
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffdd00 }));
     scene.add(sun);
+    const light = new THREE.PointLight(0xffffff, 5000, 500);
+    scene.add(light);
+    scene.add(new THREE.AmbientLight(0x222222));
 
-    // --- Генерація планет ---
     const planetMeshes = {};
-    const nav = document.getElementById('nav');
+    const nav = document.getElementById('planet-nav');
 
-    Object.entries(planetsData).forEach(([name, data]) => {
-        const geom = new THREE.SphereGeometry(data.size, 64, 64);
-        const mat = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.7 });
-        const mesh = new THREE.Mesh(geom, mat);
-        
-        mesh.position.x = data.dist;
-        scene.add(mesh);
-        planetMeshes[name] = mesh;
+    // Створення планет
+    Object.entries(planets).forEach(([name, data]) => {
+        const group = new THREE.Group();
+        const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(data.size, 64, 64),
+            new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.8 })
+        );
+        group.position.x = data.dist;
+        group.add(mesh);
 
-        // Створення кнопок навігації
+        if (data.rings) {
+            const ringGeo = new THREE.RingGeometry(data.size + 1, data.size + 4, 64);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = Math.PI / 2;
+            group.add(ringMesh);
+        }
+
+        scene.add(group);
+        planetMeshes[name] = group;
+
         const btn = document.createElement('button');
         btn.className = 'nav-btn';
         btn.innerText = name;
-        btn.onclick = () => focusPlanet(name);
+        btn.onclick = () => focus(name);
         nav.appendChild(btn);
     });
 
-    // --- Wow-фішка: Зорі (Background) ---
-    const starGeom = new THREE.BufferGeometry();
-    const starPos = [];
-    for(let i=0; i<15000; i++) {
-        starPos.push((Math.random()-0.5)*1000, (Math.random()-0.5)*1000, (Math.random()-0.5)*1000);
-    }
-    starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-    const stars = new THREE.Points(starGeom, new THREE.PointsMaterial({color: 0xffffff, size: 0.5}));
-    scene.add(stars);
+    // Зірки
+    const starGeo = new THREE.BufferGeometry();
+    const positions = [];
+    for(let i=0; i<10000; i++) positions.push((Math.random()-0.5)*1500, (Math.random()-0.5)*1500, (Math.random()-0.5)*1500);
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 })));
 
-    // --- Механіка фокусування (GSAP) ---
-    function focusPlanet(name) {
-        const target = planetMeshes[name];
-        const data = planetsData[name];
+    function focus(name) {
+        const p = planets[name];
+        const mesh = planetMeshes[name];
 
-        // Глітч-ефект
-        gsap.to("#glitch-overlay", { opacity: 0.3, duration: 0.1, yoyo: true, repeat: 3 });
-
-        // Політ камери
         gsap.to(camera.position, {
-            x: target.position.x + 5,
-            y: 2,
-            z: 5,
+            x: mesh.position.x + p.size * 3,
+            y: p.size,
+            z: p.size * 3,
             duration: 2,
-            ease: "power2.inOut",
-            onUpdate: () => controls.update()
+            ease: "expo.out"
         });
+        controls.target.copy(mesh.position);
 
-        controls.target.copy(target.position);
-
-        // Оновлення UI
-        const card = document.getElementById('info-card');
+        const card = document.getElementById('planet-info');
         card.classList.remove('active');
-        
         setTimeout(() => {
-            document.getElementById('p-title').innerText = name;
-            document.getElementById('p-desc').innerText = data.info;
-            document.getElementById('p-temp').innerText = data.temp;
-            document.getElementById('p-grav').innerText = data.grav + " m/s²";
+            document.getElementById('title').innerText = name;
+            document.getElementById('desc').innerText = p.info;
+            document.getElementById('temp').innerText = p.temp;
+            document.getElementById('grav').innerText = p.grav + " m/s²";
+            document.getElementById('your-weight').innerText = (70 / 9.8 * p.grav).toFixed(1);
             card.classList.add('active');
-            updateWeight(data.grav);
-        }, 500);
+        }, 300);
     }
 
-    // --- Вага на планетах ---
-    function updateWeight(gravity) {
-        const userW = document.getElementById('user-weight').value;
-        const result = (userW / 9.81 * gravity).toFixed(1);
-        document.getElementById('target-weight').innerText = result;
-    }
-
-    // --- Цикл анімації ---
     function animate() {
         requestAnimationFrame(animate);
-        
-        // Обертання планет навколо своєї осі
         Object.values(planetMeshes).forEach(m => m.rotation.y += 0.005);
-        
         controls.update();
         renderer.render(scene, camera);
     }
 
-    camera.position.set(50, 50, 80);
+    camera.position.set(100, 100, 200);
     animate();
 
-    // Resize
-    window.addEventListener('resize', () => {
+    window.onresize = () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    };
 </script>
 </body>
-          </html>
-          
+</html>
